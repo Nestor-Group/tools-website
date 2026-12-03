@@ -55,7 +55,7 @@
     },
 
     // Sectoren zonder RSZ-opt-out, maar waar sectorale afspraken (cao) beperkingen kunnen opleggen (bv. bouw PC 124).
-    sectoraleBeperking: ["124"],
+    sectoraleBeperking: ["124", "114", "115", "140"],
     sectoraleBeperkingHeading: "Ja, sinds 1 juli 2026 kan dit — maar let op.",
     sectoraleBeperkingText: "Sinds <strong>1 juli 2026</strong> is flexi-jobben mogelijk in jouw sector (PC {pc}). De sector vroeg wel een <strong>gedeeltelijke uitsluiting</strong> aan, maar die staat niet op de lijst van opt-outs die de RSZ toepast. Sectorale afspraken (cao) kunnen wel beperkingen opleggen. Check dit dus goed. (Onder voorbehoud)",
 
@@ -206,8 +206,26 @@ ${P} .${ROOT}-msg-error{color:var(--fpc-primary);margin-top:8px}
       }
     }
 
+    // Officiële notatie ("322.010", "144.00", "PC 302") herleiden tot de sleutels in CONFIG.
+    // Bestaat het subcomité niet als sleutel, dan valt het terug op het hoofdcomité (bv. 331.010 -> 331).
+    function normalizePC(raw) {
+      var v = String(raw).trim().toLowerCase().replace(/^p\.?\s*s?\.?\s*c\.?\s*/, "").replace(",", ".");
+      if (!/^\d+(\.\d+)?$/.test(v)) return v;
+      var parts = v.split(".");
+      var hoofd = String(parseInt(parts[0], 10));
+      var sub = parts[1] ? parts[1].replace(/0+$/, "") : "";
+      var vol = sub ? hoofd + "." + sub : hoofd;
+      var bekend = function (k) {
+        return optOut.has(k) || sectoraleBeperking.has(k) ||
+          CONFIG.beperkteOptOut.hasOwnProperty(k) || CONFIG.specialCases.hasOwnProperty(k);
+      };
+      if (bekend(vol)) return vol;
+      if (sub && bekend(hoofd)) return hoofd;
+      return vol;
+    }
+
     function checkPC() {
-      var pcValue = r.pcInput.value.trim().toLowerCase();
+      var pcValue = normalizePC(r.pcInput.value);
       var html = "";
       var uitkomst = "";
 
