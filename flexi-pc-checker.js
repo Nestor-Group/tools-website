@@ -36,6 +36,7 @@
 
     // Bron voor de lijsten hieronder: Securex Lex4You, "Flexi-jobs: mag ik ermee aan de slag in mijn sector?" (24/09/2026),
     // op basis van de wet van 28/06/2026 en het KB van 30/08/2026.
+    // PC 121: KB van 29/11/2026 (BS 04/12/2026), opt-out voor niet-gepensioneerden vanaf 01/01/2027.
     // Principe: sinds 1 juli 2026 zijn flexi-jobs mogelijk in elke sector, behalve waar een opt-out geldt.
 
     // Sectoren met een VOLLEDIGE opt-out: de RSZ aanvaardt er geen flexi-jobs.
@@ -45,7 +46,7 @@
     // Sectoren met een GEDEELTELIJKE opt-out die de RSZ toepast (key = PC). Flexi-jobs kunnen er enkel binnen de grenzen hieronder.
     beperkteOptOutHeading: "Gedeeltelijk: in jouw sector gelden beperkingen.",
     beperkteOptOut: {
-      "121": "Sinds <strong>1 oktober 2026</strong> zijn flexi-jobs in de schoonmaaksector (PC 121) enkel nog mogelijk voor <strong>gepensioneerden</strong>.",
+      "121": "Vanaf <strong>1 januari 2027</strong> zijn flexi-jobs in de schoonmaaksector (PC 121) enkel nog mogelijk voor <strong>gepensioneerden</strong>. Tot en met 31 december 2026 kan het nog voor iedereen die mag flexi-jobben.",
       "143": "In de zeevisserij (PC 143) zijn flexi-jobs uitgesloten voor het <strong>varend personeel</strong>. Voor andere functies kan het wel.",
       "145": "In de tuinbouw (PC 145) zijn flexi-jobs uitgesloten, <strong>met uitzondering van de aanleg en het onderhoud van parken en tuinen</strong>.",
       "320": "Bij begrafenisondernemingen (PC 320) mogen enkel de taken van een <strong>gelegenheidsarbeider</strong> door een flexi-jobber worden uitgevoerd.",
