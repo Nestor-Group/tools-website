@@ -100,7 +100,7 @@
 
   var CSS = `
 #svb-aow-wrapper {
-    font-family: 'Inter', sans-serif;
+    font-family: 'Plus Jakarta Sans', sans-serif;
     box-sizing: border-box;
     color: #1e293b;
     max-width: 680px;
@@ -277,7 +277,7 @@
       var link = document.createElement("link");
       link.id = "aow-bedragen-font";
       link.rel = "stylesheet";
-      link.href = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap";
+      link.href = "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap";
       document.head.appendChild(link);
     }
     var style = document.createElement("style");
