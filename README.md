@@ -12,6 +12,7 @@ overal ingesloten met een klein snippet. Eén keer aanpassen = overal bijgewerkt
 | `flexi-pc-checker.js` | PC-checker + lead-formulier | `<div id="flexi-checker-container-leadgen">` |
 | `werkgeverskost.js` | Wat kost een flexi-jobber jou? (aanvraag prijs) | `<div id="werkgeverskost-tool">` |
 | `vacature-doorsturen.js` | Waarom Nestor + stuur je vacature door | `<div id="vacature-doorsturen-tool">` |
+| `aow-bedragen.js` | AOW-bedragen (65plus.nl): bruto/netto per maand + historiek | `<div id="aow-bedragen-tool">` |
 | `nudge-data-*.json` | Namenlijsten voor nudges (geen tool, worden door een ander script opgehaald) | – |
 
 > - `flexi-pc-checker.js` stuurt e-mailleads naar een Google Apps Script (`scriptUrl` in CONFIG).
