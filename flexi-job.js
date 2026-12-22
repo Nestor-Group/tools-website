@@ -21,6 +21,13 @@
 
     colors: { primary: "#F73109", primaryHover: "#D92B07" },
 
+    // Bedragen per jaar; in de resultaten gebruik je {jaar}, {flexi}, {werknemer}, {zelfstandige} en {gewaarborgd}.
+    // De tool kiest zelf het huidige jaar, of het laatste jaar uit deze lijst. Bron: Federale Pensioendienst.
+    bedragen: {
+      2026: { flexi: "8.121", werknemer: "10.432", zelfstandige: "8.346", gewaarborgd: "1.289,49" },
+      2027: { flexi: "8.348", werknemer: "10.724", zelfstandige: "8.579", gewaarborgd: "1.368,41" }
+    },
+
     progress: ["Situatie", "Details", "Resultaat"],
     startStep: "stap-situatie",
     resultStep: "stap-resultaat",
@@ -36,6 +43,7 @@
     //  - next:   ga naar deze volgende stap-id
     //  - path:   onthoud dit pad (wordt gecombineerd met de result-key)
     //  - result: toon dit resultaat (key in 'results', evt. met path-prefix)
+    //  - nietMeten: true op een stap = het antwoord gaat niet naar de dataLayer (gevoelige info)
     // {kwartaal_t3} in een titel wordt vervangen door het berekende kwartaal.
     steps: {
       "stap-situatie": {
@@ -50,8 +58,18 @@
       "stap-type-pensioen": {
         title: "Welk type pensioen ontvang je?",
         choices: [
-          { label: "Ik ben 65+ of heb een volledige loopbaan van 45 jaar achter de rug", result: "65plus" },
-          { label: "Ik ben met vervroegd pensioen (en nog geen 65)", result: "vervroegd" }
+          { label: "Ik ben 66 jaar of ouder (of word het dit jaar), of ik heb 45 jaar loopbaan", next: "stap-aanvulling" },
+          { label: "Ik ben met vervroegd pensioen (nog geen 66 jaar en geen 45 jaar loopbaan)", result: "vervroegd" }
+        ]
+      },
+      "stap-aanvulling": {
+        title: "Ontvang je naast je pensioen nog een aanvulling?",
+        nietMeten: true,
+        choices: [
+          { label: "Nee", result: "65plus" },
+          { label: "Ja, een inkomensgarantie voor ouderen (IGO)", result: "igo" },
+          { label: "Ja, een gewaarborgd minimum bij mijn ambtenarenpensioen", result: "gewaarborgd" },
+          { label: "Ik weet het niet", result: "weetniet" }
         ]
       },
       "stap-zelfstandige": {
@@ -72,13 +90,23 @@
 
     // Resultaten. Key = (path_)result. type: success | warning | danger.
     // cta:true toont het CTA-blok én de "zoek een flexi-job"-knop.
+    // meetAls: deze key gaat naar de dataLayer in plaats van de echte (gevoelige info).
     results: {
       gepensioneerd_65plus: { type: "success", cta: true,
         heading: "✅ Ja, je komt in aanmerking!",
-        text: "Ben je (officieel) met pensioen (65+)? Dan mag je altijd onbeperkt bijverdienen onder het flexi-statuut." },
+        text: "Heb je de wettelijke pensioenleeftijd (66 jaar) bereikt, of heb je 45 jaar loopbaan? Dan mag je onbeperkt bijverdienen met een flexi-job." },
+      gepensioneerd_igo: { type: "warning", cta: true, meetAls: "gepensioneerd_65plus",
+        heading: "⚠️ Ja, maar je IGO kan dalen.",
+        text: "Met een inkomensgarantie voor ouderen (IGO) mag je een flexi-job doen. Je loon telt wel mee voor de berekening van je IGO: <strong>75% van je brutoloon</strong>, na een vrijstelling van <strong>€5.000 per jaar</strong>. Dat wordt maand per maand bekeken, en ook het loon van je partner telt mee. Meld het altijd aan de Pensioendienst als je begint te werken of als je loon verandert. <a href=\"https://www.sfpd.fgov.be/nl/recht-op-pensioen/igo\" target=\"_blank\" rel=\"noopener noreferrer\">Lees meer over de IGO bij de Pensioendienst</a>." },
+      gepensioneerd_gewaarborgd: { type: "warning", cta: true, meetAls: "gepensioneerd_65plus",
+        heading: "⚠️ Ja, maar er geldt een lage grens.",
+        text: "Je pensioen zelf blijft behouden. Maar om ook je supplement gewaarborgd minimum te houden, mag je in {jaar} maximaal <strong>€{gewaarborgd}</strong> bruto per jaar bijverdienen. Verdien je meer, dan moet je dat supplement terugbetalen. Bij een pensioen wegens lichamelijke ongeschiktheid gelden er andere grenzen. <a href=\"https://www.sfpd.fgov.be/nl/pensioenbedrag/bijverdienen\" target=\"_blank\" rel=\"noopener noreferrer\">Bekijk de regels bij de Pensioendienst</a>." },
+      gepensioneerd_weetniet: { type: "warning", cta: true, meetAls: "gepensioneerd_65plus",
+        heading: "⚠️ Ja, maar kijk eerst iets na.",
+        text: "Ontvang je geen aanvulling, dan mag je onbeperkt bijverdienen met een flexi-job. Ontvang je wel een inkomensgarantie voor ouderen (IGO) of een gewaarborgd minimum, dan kan die dalen of wegvallen als je werkt. Op <a href=\"https://www.mypension.be\" target=\"_blank\" rel=\"noopener noreferrer\">mypension.be</a> zie je welke uitkeringen je krijgt." },
       gepensioneerd_vervroegd: { type: "warning", cta: true,
         heading: "⚠️ Ja, maar let op de limieten!",
-        text: "Ben je met vervroegd pensioen (nog geen wettelijke pensioenleeftijd én geen 45 jaar loopbaan)? Dan geldt voor een flexi-job in 2026 een bijkomende grens van <strong>€8.121</strong> per jaar. Ga je daarboven, dan vermindert je pensioen. Daarnaast gelden algemene grensbedragen (€10.432 bruto als werknemer, €8.346 netto als zelfstandige; hoger met kinderen ten laste). Controleer dit altijd bij de Federale Pensioendienst!" },
+        text: "Ben je met vervroegd pensioen (nog geen 66 jaar én geen 45 jaar loopbaan)? Dan geldt voor een flexi-job in {jaar} een bijkomende grens van <strong>€{flexi}</strong> per jaar. Ga je daarboven, dan vermindert je pensioen. Daarnaast gelden algemene grensbedragen (€{werknemer} bruto als werknemer, €{zelfstandige} netto als zelfstandige; hoger met kinderen ten laste). Controleer dit altijd bij de Federale Pensioendienst!" },
       zelfstandige_hoofdberoep: { type: "danger",
         heading: "❌ Nee, je komt niet in aanmerking.",
         text: "Als zelfstandige in hoofdberoep bouw je geen rechten op voor een flexi-job." },
@@ -266,6 +294,14 @@
       updateProgress(id);
     }
 
+    // Vult {jaar} en de bedragen in: huidig jaar, of het laatste jaar in CONFIG.bedragen.
+    function vulIn(tekst) {
+      var nu = String(new Date().getFullYear());
+      var jaar = CONFIG.bedragen[nu] ? nu : Object.keys(CONFIG.bedragen).sort().pop();
+      var b = CONFIG.bedragen[jaar];
+      return tekst.replace(/\{(\w+)\}/g, function (m, k) { return k === "jaar" ? jaar : (b[k] || m); });
+    }
+
     function track(payload) {
       if (typeof window.dataLayer !== "undefined") window.dataLayer.push(payload);
     }
@@ -274,7 +310,8 @@
       var btn = e.target.closest("button." + ROOT + "-btn");
       if (!btn || !tool.contains(btn)) return;
 
-      toolPad.push(btn.textContent.trim());
+      var stap = CONFIG.steps[btn.closest("." + ROOT + "-q").id];
+      if (!stap || !stap.nietMeten) toolPad.push(btn.textContent.trim());
 
       setTimeout(function () {
         if (btn.dataset.path) gekozenPad = btn.dataset.path;
@@ -286,7 +323,7 @@
           var res = CONFIG.results[key];
           if (!res) return;
 
-          var html = "<h4>" + res.heading + "</h4><p>" + res.text + "</p>";
+          var html = "<h4>" + res.heading + "</h4><p>" + vulIn(res.text) + "</p>";
           if (res.cta) html += CONFIG.ctaHtml;
           refs.resultContent.innerHTML = html;
           refs.resultContent.className = ROOT + "-result " + res.type;
@@ -299,7 +336,7 @@
           track({
             event: "flexijob_tool_voltooid",
             flexijobber_tool_pad: toolPad.join(" > "),
-            flexijobber_tool_uitkomst: key
+            flexijobber_tool_uitkomst: res.meetAls || key
           });
         }
       }, 200);

@@ -17,7 +17,6 @@
   var CONFIG = {
     mountId: "inkomsten-limiet-tool",
     title: "Hoeveel mag je bijverdienen?",
-    jaar: "2026", // verschijnt in "Jouw jaargrens (bruto) voor <jaar>"
 
     colors: { primary: "#F73109", primaryHover: "#D92B07" },
 
@@ -28,14 +27,16 @@
       url: "https://mijn.nestor.be/home"
     },
 
-    progress: ["Situatie", "Details", "Kinderen", "Resultaat"],
+    progress: ["Situatie", "Details", "Extra", "Resultaat"],
     startStep: "stap-1",
     resultStep: "stap-resultaat",
     // Welk bolletje (1-4) bij welke stap hoort.
     stepNumbers: {
       "stap-1": 1,
       "stap-2-pensioen": 2,
+      "stap-gezin-leeftijd": 2,
       "stap-kinderen-ten-laste": 3,
+      "stap-aanvulling": 3,
       "stap-resultaat": 4
     },
 
@@ -51,12 +52,28 @@
       "stap-2-pensioen": {
         title: "Kies de situatie die op jou van toepassing is:",
         choices: [
-          { label: "Wettelijk gepensioneerd (of 65 jaar, of 45 jaar loopbaan)", next: "stap-kinderen-ten-laste", path: "pensioen_normaal" },
-          { label: "Met vervroegd pensioen (nog geen 65 jaar)", next: "stap-kinderen-ten-laste", path: "pensioen_vervroegd" },
+          { label: "Ik ben 66 jaar of ouder (of word het dit jaar), of ik heb 45 jaar loopbaan", next: "stap-aanvulling", path: "pensioen_normaal" },
+          { label: "Met vervroegd pensioen (nog geen 66 jaar en geen 45 jaar loopbaan)", next: "stap-kinderen-ten-laste", path: "pensioen_vervroegd" },
           { label: "Pensioen in een speciaal stelsel (bv. vliegend personeel)", next: "stap-kinderen-ten-laste", path: "speciaal_stelsel" },
-          { label: "Een gezinspensioen", next: "stap-kinderen-ten-laste", path: "gezinspensioen" },
-          { label: "Ik oefen een flexi-job uit en ben wettelijk gepensioneerd", result: "flexijob_wettelijk" },
-          { label: "Ik oefen een flexi-job uit en ben vervroegd gepensioneerd", result: "flexijob_vervroegd" }
+          { label: "Mijn partner ontvangt een gezinspensioen", next: "stap-gezin-leeftijd" },
+          { label: "Ik oefen een flexi-job uit en ben wettelijk gepensioneerd", next: "stap-aanvulling", path: "flexijob_wettelijk" },
+          { label: "Ik oefen een flexi-job uit en ben vervroegd gepensioneerd", next: "stap-kinderen-ten-laste", path: "flexijob_vervroegd" }
+        ]
+      },
+      "stap-gezin-leeftijd": {
+        title: "Heb je zelf de wettelijke pensioenleeftijd (66 jaar) bereikt?",
+        choices: [
+          { label: "Ja", next: "stap-kinderen-ten-laste", path: "gezinspensioen_66plus" },
+          { label: "Nee", next: "stap-kinderen-ten-laste", path: "gezinspensioen" }
+        ]
+      },
+      "stap-aanvulling": {
+        title: "Ontvang je naast je pensioen nog een aanvulling?",
+        choices: [
+          { label: "Nee", result: "nee" },
+          { label: "Ja, een inkomensgarantie voor ouderen (IGO)", result: "igo" },
+          { label: "Ja, een gewaarborgd minimum bij mijn ambtenarenpensioen", result: "gewaarborgd" },
+          { label: "Ik weet het niet", result: "weetniet" }
         ]
       },
       "stap-kinderen-ten-laste": {
@@ -68,20 +85,53 @@
       }
     },
 
-    // Resultaten per pad. Per pad een 'ja'/'nee' (kinderen ten laste).
-    // Waarde = "onbegrensd"  OF  { werknemer: "...", zelfstandige: "..." }.
+    // Grensbedragen per jaar. Bron: Federale Pensioendienst, "Bijverdienen tijdens mijn pensioen"
+    // (2026: versie van 16/11/2026, 2027: versie van 22/12/2026).
+    // De tool kiest zelf het huidige jaar, of het laatste jaar uit deze lijst als dat er nog niet bij staat.
+    // Nieuw jaar? Voeg een blok toe, dan schakelt de tool op 1 januari vanzelf over.
+    // laag / hoog = [werknemer zonder kinderen, zelfstandige zonder, werknemer met kinderen, zelfstandige met]
+    bedragen: {
+      2026: { laag: ["10.432", "8.346", "15.648", "12.519"], hoog: ["30.132", "24.105", "36.652", "29.321"], flexi: "8.121", gewaarborgd: "1.289,49" },
+      2027: { laag: ["10.724", "8.579", "16.086", "12.868"], hoog: ["30.974", "24.779", "37.676", "30.141"], flexi: "8.348", gewaarborgd: "1.368,41" }
+    },
+
+    // Welk resultaat bij welk pad: "onbegrensd", of welke grens ("laag", "hoog", "flexi").
     results: {
-      pensioen_normaal:     { ja: "onbegrensd", nee: "onbegrensd" },
-      overgangsuitkering:   { ja: "onbegrensd", nee: "onbegrensd" },
-      pensioen_vervroegd:   { ja: { werknemer: "15.648 EUR", zelfstandige: "12.519 EUR" },
-                              nee: { werknemer: "10.432 EUR", zelfstandige: "8.346 EUR" } },
-      speciaal_stelsel:     { ja: { werknemer: "36.652 EUR", zelfstandige: "29.321 EUR" },
-                              nee: { werknemer: "30.132 EUR", zelfstandige: "24.105 EUR" } },
-      gezinspensioen:       { ja: { werknemer: "15.648 EUR", zelfstandige: "12.519 EUR" },
-                              nee: { werknemer: "10.432 EUR", zelfstandige: "8.346 EUR" } },
-      flexijob_wettelijk:   { ja: "onbegrensd", nee: "onbegrensd" },
-      flexijob_vervroegd:   { ja: { werknemer: "8.121 EUR", zelfstandige: "N.v.t." },
-                              nee: { werknemer: "8.121 EUR", zelfstandige: "N.v.t." } }
+      pensioen_normaal: "onbegrensd",
+      flexijob_wettelijk: "onbegrensd",
+      overgangsuitkering: "onbegrensd",
+      pensioen_vervroegd: "laag",
+      gezinspensioen: "laag",
+      gezinspensioen_66plus: "hoog",
+      speciaal_stelsel: "hoog",
+      flexijob_vervroegd: "flexi"
+    },
+
+    // Uitleg bij een aanvulling op het pensioen ({jaar} en {bedrag} worden ingevuld).
+    // Bron IGO: https://www.sfpd.fgov.be/nl/recht-op-pensioen/igo
+    aanvulling: {
+      igo: {
+        titel: "Bijverdienen mag, maar je IGO kan dalen",
+        html: "<p>Met een inkomensgarantie voor ouderen (IGO) <strong>mag je werken</strong>, ook met een flexi-job. Je loon telt wel mee voor de berekening van je IGO, ongeacht je leeftijd of loopbaan.</p>" +
+          "<ul><li>Werk je als werknemer, ambtenaar of flexi-jobber? Dan telt <strong>75%</strong> van je brutoloon mee.</li>" +
+          "<li>Werk je als zelfstandige? Dan telt je <strong>volledige</strong> netto-inkomen mee.</li>" +
+          "<li>Van dat bedrag gaat een vrijstelling van <strong>€ 5.000 per jaar</strong> af. Voor werknemers wordt dat maand per maand bekeken.</li>" +
+          "<li>Ook het loon van je partner (gehuwd of wettelijk samenwonend) telt mee.</li></ul>" +
+          "<p><strong>Meld het altijd</strong> aan de Pensioendienst als je begint te werken of als je loon verandert. Zo vermijd je dat je achteraf moet terugbetalen.</p>",
+        link: { url: "https://www.sfpd.fgov.be/nl/recht-op-pensioen/igo", label: "Lees meer over de IGO bij de Pensioendienst" }
+      },
+      gewaarborgd: {
+        titel: "Let op: er geldt een lage grens",
+        html: "<p>Je pensioen zelf blijft behouden. Maar om ook je supplement gewaarborgd minimum te houden, mag je in {jaar} maximaal <strong>€ {bedrag} bruto per jaar</strong> bijverdienen. Verdien je meer, dan moet je dat supplement terugbetalen.</p>" +
+          "<p>Je moet je job ook aangeven bij de Pensioendienst. Heb je een pensioen wegens lichamelijke ongeschiktheid? Dan gelden er andere grenzen.</p>",
+        link: { url: "https://www.sfpd.fgov.be/nl/pensioenbedrag/bijverdienen", label: "Bekijk de regels bij de Pensioendienst" }
+      },
+      weetniet: {
+        titel: "Kijk dit eerst even na",
+        html: "<p>Ontvang je <strong>geen</strong> aanvulling, dan mag je onbeperkt bijverdienen.</p>" +
+          "<p>Ontvang je wel een inkomensgarantie voor ouderen (IGO) of een gewaarborgd minimum, dan kan die aanvulling dalen of wegvallen als je werkt. Op mypension.be zie je welke uitkeringen je krijgt.</p>",
+        link: { url: "https://www.mypension.be", label: "Ga naar mypension.be" }
+      }
     }
   };
 
@@ -130,6 +180,9 @@ ${P} .${ROOT}-restart:hover{text-decoration:underline}
 ${P} .${ROOT}-result{border-radius:8px;color:#1a202c;text-align:left;line-height:1.6;border-left:4px solid var(--ilt-primary);background:#fff5f2;padding:1.25rem}
 ${P} .${ROOT}-result h4{margin-top:0;font-size:1.2rem;color:#1a202c}
 ${P} .${ROOT}-result p{margin-bottom:.5rem}
+${P} .${ROOT}-result ul{margin:.5rem 0;padding-left:1.25rem;list-style:disc}
+${P} .${ROOT}-result li{margin-bottom:.35rem}
+${P} .${ROOT}-result a:not(.${ROOT}-cta-link){color:var(--ilt-primary-hover);font-weight:600}
 ${P} .${ROOT}-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:1rem;text-align:center}
 @media (min-width:500px){${P} .${ROOT}-grid{grid-template-columns:1fr 1fr}}
 ${P} .${ROOT}-box{background:#f7fafc;border:1px solid #e2e8f0;border-radius:8px;padding:15px}
@@ -242,23 +295,49 @@ ${P} .${ROOT}-cta-link:hover{background:var(--ilt-primary-hover)}`;
       updateProgress(id);
     }
 
-    function toonResultaat(resultKey) {
-      var res = CONFIG.results[gekozenPad] ? CONFIG.results[gekozenPad][resultKey] : null;
-      var html = "<h4>Jouw jaargrens (bruto) voor " + esc(CONFIG.jaar) + "</h4>";
+    // Huidig jaar, of het laatste jaar waarvoor er bedragen zijn.
+    function kiesJaar() {
+      var nu = String(new Date().getFullYear());
+      return CONFIG.bedragen[nu] ? nu : Object.keys(CONFIG.bedragen).sort().pop();
+    }
 
-      if (!res) {
+    // Zet "laag" / "hoog" / "flexi" om naar de bedragen van dat jaar.
+    function grens(soort, metKinderen) {
+      var b = CONFIG.bedragen[kiesJaar()];
+      if (soort === "flexi") {
+        return {
+          vakken: [["Flexi-job", b.flexi], ["Al je werk samen", b.laag[metKinderen ? 2 : 0]]],
+          note: "Je flexi-loon telt twee keer mee: voor de grens op flexi-jobs en voor de algemene grens op al je werk samen. Ga je over een van beide, dan daalt je pensioen."
+        };
+      }
+      return {
+        vakken: [["Werknemer / Ambtenaar", b[soort][metKinderen ? 2 : 0]], ["Zelfstandige", b[soort][metKinderen ? 3 : 1]]],
+        note: "Let op: dit zijn brutobedragen voor een volledig jaar. De bedragen voor zelfstandigen zijn netto-inkomsten."
+      };
+    }
+
+    function toonResultaat(resultKey) {
+      var jaar = kiesJaar();
+      var res = CONFIG.results[gekozenPad];
+      var extra = CONFIG.aanvulling[resultKey];
+      var html = "<h4>" + esc(extra ? extra.titel : "Jouw jaargrens voor " + jaar) + "</h4>";
+
+      if (extra) {
+        html += extra.html.replace("{jaar}", jaar).replace("{bedrag}", CONFIG.bedragen[jaar].gewaarborgd) +
+          '<p><a href="' + extra.link.url + '" target="_blank" rel="noopener noreferrer">' + esc(extra.link.label) + "</a></p>";
+      } else if (!res) {
         html += "<p>Er is iets misgegaan. Probeer het opnieuw.</p>";
       } else if (res === "onbegrensd") {
         html += "<p>Jouw inkomsten zijn <strong>onbegrensd</strong>. Je mag zoveel bijverdienen als je wilt zonder dat je pensioen wordt beïnvloed.</p>";
       } else {
+        var g = grens(res, resultKey === "ja");
         html += "<p>Op basis van jouw situatie zijn dit de limieten:</p>" +
           '<div class="' + ROOT + '-grid">' +
-            '<div class="' + ROOT + '-box"><div class="' + ROOT + '-box-title">Werknemer / Ambtenaar</div>' +
-              '<div class="' + ROOT + '-box-amount">' + esc(res.werknemer) + "</div></div>" +
-            '<div class="' + ROOT + '-box"><div class="' + ROOT + '-box-title">Zelfstandige</div>' +
-              '<div class="' + ROOT + '-box-amount">' + esc(res.zelfstandige) + "</div></div>" +
-          "</div>" +
-          '<p class="' + ROOT + '-note">Let op: dit zijn brutobedragen, tenzij anders vermeld. De bedragen voor zelfstandigen zijn netto belastbaar inkomen.</p>';
+          g.vakken.map(function (v) {
+            return '<div class="' + ROOT + '-box"><div class="' + ROOT + '-box-title">' + esc(v[0]) + "</div>" +
+              '<div class="' + ROOT + '-box-amount">€ ' + esc(v[1]) + "</div></div>";
+          }).join("") + "</div>" +
+          '<p class="' + ROOT + '-note">' + esc(g.note) + "</p>";
       }
 
       html += ctaHtml();
