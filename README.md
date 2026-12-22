@@ -32,6 +32,8 @@ Plak de mount-div en het script waar de tool moet verschijnen, bijvoorbeeld:
 Voor de andere tools vervang je de mount-div en de bestandsnaam volgens de tabel.
 
 - Staat de mount-div niet op de pagina, dan doet het script niets.
+- `flexi-job.js` heeft een thema voor flexijobbers.be (paars, eigen vacaturelink):
+  `<div id="flexi-job-tool" data-thema="flexijobbers"></div>`. Thema's staan in `themas` in CONFIG.
 - De CSS zit in het script en is afgeschermd met een eigen prefix, dus het botst niet
   met de rest van je site.
 

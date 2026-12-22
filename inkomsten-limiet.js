@@ -35,6 +35,7 @@
       "stap-1": 1,
       "stap-2-pensioen": 2,
       "stap-gezin-leeftijd": 2,
+      "stap-overleving-leeftijd": 2,
       "stap-kinderen-ten-laste": 3,
       "stap-aanvulling": 3,
       "stap-resultaat": 4
@@ -56,6 +57,7 @@
           { label: "Met vervroegd pensioen (nog geen 66 jaar en geen 45 jaar loopbaan)", next: "stap-kinderen-ten-laste", path: "pensioen_vervroegd" },
           { label: "Pensioen in een speciaal stelsel (bv. vliegend personeel)", next: "stap-kinderen-ten-laste", path: "speciaal_stelsel" },
           { label: "Mijn partner ontvangt een gezinspensioen", next: "stap-gezin-leeftijd" },
+          { label: "Ik ontvang enkel een overlevingspensioen", next: "stap-overleving-leeftijd" },
           { label: "Ik oefen een flexi-job uit en ben wettelijk gepensioneerd", next: "stap-aanvulling", path: "flexijob_wettelijk" },
           { label: "Ik oefen een flexi-job uit en ben vervroegd gepensioneerd", next: "stap-kinderen-ten-laste", path: "flexijob_vervroegd" }
         ]
@@ -65,6 +67,13 @@
         choices: [
           { label: "Ja", next: "stap-kinderen-ten-laste", path: "gezinspensioen_66plus" },
           { label: "Nee", next: "stap-kinderen-ten-laste", path: "gezinspensioen" }
+        ]
+      },
+      "stap-overleving-leeftijd": {
+        title: "Heb je de wettelijke pensioenleeftijd (66 jaar) bereikt?",
+        choices: [
+          { label: "Ja", next: "stap-kinderen-ten-laste", path: "overlevingspensioen_66plus" },
+          { label: "Nee", next: "stap-kinderen-ten-laste", path: "overlevingspensioen" }
         ]
       },
       "stap-aanvulling": {
@@ -89,13 +98,14 @@
     // (2026: versie van 16/11/2026, 2027: versie van 22/12/2026).
     // De tool kiest zelf het huidige jaar, of het laatste jaar uit deze lijst als dat er nog niet bij staat.
     // Nieuw jaar? Voeg een blok toe, dan schakelt de tool op 1 januari vanzelf over.
-    // laag / hoog = [werknemer zonder kinderen, zelfstandige zonder, werknemer met kinderen, zelfstandige met]
+    // overleving = enkel een overlevingspensioen en nog geen 66 (met kinderen = 1 kind); perKind = extra per bijkomend kind [werknemer, zelfstandige].
+    // laag / hoog / overleving = [werknemer zonder kinderen, zelfstandige zonder, werknemer met kinderen, zelfstandige met]
     bedragen: {
-      2026: { laag: ["10.432", "8.346", "15.648", "12.519"], hoog: ["30.132", "24.105", "36.652", "29.321"], flexi: "8.121", gewaarborgd: "1.289,49" },
-      2027: { laag: ["10.724", "8.579", "16.086", "12.868"], hoog: ["30.974", "24.779", "37.676", "30.141"], flexi: "8.348", gewaarborgd: "1.368,41" }
+      2026: { laag: ["10.432", "8.346", "15.648", "12.519"], hoog: ["30.132", "24.105", "36.652", "29.321"], overleving: ["24.289", "19.431", "36.434", "29.147"], perKind: ["6.072", "4.858"], flexi: "8.121", gewaarborgd: "1.289,49" },
+      2027: { laag: ["10.724", "8.579", "16.086", "12.868"], hoog: ["30.974", "24.779", "37.676", "30.141"], overleving: ["24.969", "19.975", "37.453", "29.962"], perKind: ["6.242", "4.994"], flexi: "8.348", gewaarborgd: "1.368,41" }
     },
 
-    // Welk resultaat bij welk pad: "onbegrensd", of welke grens ("laag", "hoog", "flexi").
+    // Welk resultaat bij welk pad: "onbegrensd", of welke grens ("laag", "hoog", "overleving", "flexi").
     results: {
       pensioen_normaal: "onbegrensd",
       flexijob_wettelijk: "onbegrensd",
@@ -103,6 +113,8 @@
       pensioen_vervroegd: "laag",
       gezinspensioen: "laag",
       gezinspensioen_66plus: "hoog",
+      overlevingspensioen: "overleving",
+      overlevingspensioen_66plus: "hoog",
       speciaal_stelsel: "hoog",
       flexijob_vervroegd: "flexi"
     },
@@ -310,9 +322,13 @@ ${P} .${ROOT}-cta-link:hover{background:var(--ilt-primary-hover)}`;
           note: "Je flexi-loon telt twee keer mee: voor de grens op flexi-jobs en voor de algemene grens op al je werk samen. Ga je over een van beide, dan daalt je pensioen."
         };
       }
+      var note = "Let op: dit zijn brutobedragen voor een volledig jaar. De bedragen voor zelfstandigen zijn netto-inkomsten.";
+      if (soort === "overleving" && metKinderen) {
+        note = "Deze bedragen gelden met 1 kind ten laste. Per extra kind komt er € " + b.perKind[0] + " bij als werknemer, of € " + b.perKind[1] + " als zelfstandige. " + note;
+      }
       return {
         vakken: [["Werknemer / Ambtenaar", b[soort][metKinderen ? 2 : 0]], ["Zelfstandige", b[soort][metKinderen ? 3 : 1]]],
-        note: "Let op: dit zijn brutobedragen voor een volledig jaar. De bedragen voor zelfstandigen zijn netto-inkomsten."
+        note: note
       };
     }
 
