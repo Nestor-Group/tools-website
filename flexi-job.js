@@ -29,11 +29,13 @@
       }
     },
 
-    // Bedragen per jaar; in de resultaten gebruik je {jaar}, {flexi}, {werknemer}, {zelfstandige} en {gewaarborgd}.
+    // Bedragen per jaar; in de resultaten gebruik je {jaar}, {flexi}, {werknemer}, {zelfstandige}, {gewaarborgd} en {plafond}.
     // De tool kiest zelf het huidige jaar, of het laatste jaar uit deze lijst. Bron: Federale Pensioendienst.
+    // plafond = fiscaal plafond voor niet-gepensioneerden (FOD Financiën). LET OP: dat van 2027 is een aanname (zelfde als 2026),
+    // nog niet officieel. Pas het aan zodra de FOD Financiën het bedrag publiceert, ook op de homepage van flexijobbers.be.
     bedragen: {
-      2026: { flexi: "8.121", werknemer: "10.432", zelfstandige: "8.346", gewaarborgd: "1.289,49" },
-      2027: { flexi: "8.348", werknemer: "10.724", zelfstandige: "8.579", gewaarborgd: "1.368,41" }
+      2026: { flexi: "8.121", werknemer: "10.432", zelfstandige: "8.346", gewaarborgd: "1.289,49", plafond: "18.440" },
+      2027: { flexi: "8.348", werknemer: "10.724", zelfstandige: "8.579", gewaarborgd: "1.368,41", plafond: "18.440" }
     },
 
     progress: ["Situatie", "Details", "Resultaat"],
@@ -120,19 +122,19 @@
         text: "Als zelfstandige in hoofdberoep bouw je geen rechten op voor een flexi-job." },
       werknemer_ja: { type: "success", cta: true,
         heading: "✅ Ja, je komt waarschijnlijk in aanmerking!",
-        text: "Ben je nog niet met pensioen? Dan zijn je flexi-job-inkomsten in 2026 belastingvrij tot <strong>€18.440</strong> per jaar. Boven dat bedrag betaal je belastingen. Je flexi-job mag niet bij een werkgever zijn waar je al onder contract staat." },
+        text: "Ben je nog niet met pensioen? Dan zijn je flexi-job-inkomsten in {jaar} belastingvrij tot <strong>€{plafond}</strong> per jaar. Boven dat bedrag betaal je belastingen. Je flexi-job mag niet bij een werkgever zijn waar je al onder contract staat." },
       werknemer_nee: { type: "danger",
         heading: "❌ Nee, je komt niet in aanmerking.",
         text: "De belangrijkste voorwaarde is dat je drie kwartalen geleden (T-3) minstens 4/5de als werknemer gewerkt hebt." },
       uitkering_ja: { type: "warning", cta: true,
         heading: "⚠️ Ja, maar wees zeer voorzichtig!",
-        text: "Ben je arbeidsongeschikt? Dan heb je vooraf de toestemming nodig van de adviserend arts van je ziekenfonds. Krijg je een werkloosheidsuitkering? Meld je flexi-job dan vooraf bij je uitbetalingsinstelling. Een flexi-job kan je uitkering beïnvloeden. De fiscale flexi-grens van €18.440 op jaarbasis (bedrag 2026) is ook hier van toepassing. Contacteer de bevoegde instanties voor je start!" },
+        text: "Ben je arbeidsongeschikt? Dan heb je vooraf de toestemming nodig van de adviserend arts van je ziekenfonds. Krijg je een werkloosheidsuitkering? Meld je flexi-job dan vooraf bij je uitbetalingsinstelling. Een flexi-job kan je uitkering beïnvloeden. De fiscale flexi-grens van €{plafond} op jaarbasis (bedrag {jaar}) is ook hier van toepassing. Contacteer de bevoegde instanties voor je start!" },
       uitkering_nee: { type: "danger",
         heading: "❌ Nee, je komt niet in aanmerking.",
         text: "Om in aanmerking te komen, moet je drie kwartalen geleden (T-3) minstens 4/5de als werknemer gewerkt hebben." },
       zelfstandige_bijberoep_ja: { type: "success", cta: true,
         heading: "✅ Ja, waarschijnlijk wel!",
-        text: "Omdat je naast je bijberoep ook voldoende als werknemer hebt gewerkt, voldoe je aan de voorwaarden. De regels en de fiscale jaarlimiet van €18.440 voor werknemers (bedrag 2026) zijn op jou van toepassing." },
+        text: "Omdat je naast je bijberoep ook voldoende als werknemer hebt gewerkt, voldoe je aan de voorwaarden. De regels en de fiscale jaarlimiet van €{plafond} voor werknemers (bedrag {jaar}) zijn op jou van toepassing." },
       zelfstandige_bijberoep_nee: { type: "danger",
         heading: "❌ Nee, je komt niet in aanmerking.",
         text: "Je statuut als zelfstandige in bijberoep geeft geen recht op een flexi-job. Je moet daarnaast ook minstens 4/5de als werknemer gewerkt hebben in kwartaal T-3." }
