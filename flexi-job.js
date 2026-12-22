@@ -21,6 +21,14 @@
 
     colors: { primary: "#F73109", primaryHover: "#D92B07" },
 
+    // Andere huisstijl op een andere site: <div id="flexi-job-tool" data-thema="flexijobbers"></div>
+    themas: {
+      flexijobbers: {
+        zoekUrl: "https://flexijobbers.be/ik-zoek-een-flexi-job",
+        colors: { primary: "#403F6F", primaryHover: "#333259" }
+      }
+    },
+
     // Bedragen per jaar; in de resultaten gebruik je {jaar}, {flexi}, {werknemer}, {zelfstandige} en {gewaarborgd}.
     // De tool kiest zelf het huidige jaar, of het laatste jaar uit deze lijst. Bron: Federale Pensioendienst.
     bedragen: {
@@ -94,7 +102,7 @@
     results: {
       gepensioneerd_65plus: { type: "success", cta: true,
         heading: "✅ Ja, je komt in aanmerking!",
-        text: "Heb je de wettelijke pensioenleeftijd (66 jaar) bereikt, of heb je 45 jaar loopbaan? Dan mag je onbeperkt bijverdienen met een flexi-job." },
+        text: "Heb je de wettelijke pensioenleeftijd (66 jaar) bereikt, of telde je loopbaan 45 jaar bij de start van je pensioen? Dan mag je onbeperkt bijverdienen met een flexi-job. Je kan meteen starten zodra je als gepensioneerde geregistreerd bent." },
       gepensioneerd_igo: { type: "warning", cta: true, meetAls: "gepensioneerd_65plus",
         heading: "⚠️ Ja, maar je IGO kan dalen.",
         text: "Met een inkomensgarantie voor ouderen (IGO) mag je een flexi-job doen. Je loon telt wel mee voor de berekening van je IGO: <strong>75% van je brutoloon</strong>, na een vrijstelling van <strong>€5.000 per jaar</strong>. Dat wordt maand per maand bekeken, en ook het loon van je partner telt mee. Meld het altijd aan de Pensioendienst als je begint te werken of als je loon verandert. <a href=\"https://www.sfpd.fgov.be/nl/recht-op-pensioen/igo\" target=\"_blank\" rel=\"noopener noreferrer\">Lees meer over de IGO bij de Pensioendienst</a>." },
@@ -112,13 +120,13 @@
         text: "Als zelfstandige in hoofdberoep bouw je geen rechten op voor een flexi-job." },
       werknemer_ja: { type: "success", cta: true,
         heading: "✅ Ja, je komt waarschijnlijk in aanmerking!",
-        text: "Ben je nog niet met pensioen? Dan zijn je flexi-job-inkomsten in 2026 belastingvrij tot <strong>€18.440</strong> per jaar. Verdien je meer, dan wordt je volledige flexi-inkomen progressief belast." },
+        text: "Ben je nog niet met pensioen? Dan zijn je flexi-job-inkomsten in 2026 belastingvrij tot <strong>€18.440</strong> per jaar. Boven dat bedrag betaal je belastingen. Je flexi-job mag niet bij een werkgever zijn waar je al onder contract staat." },
       werknemer_nee: { type: "danger",
         heading: "❌ Nee, je komt niet in aanmerking.",
         text: "De belangrijkste voorwaarde is dat je drie kwartalen geleden (T-3) minstens 4/5de als werknemer gewerkt hebt." },
       uitkering_ja: { type: "warning", cta: true,
         heading: "⚠️ Ja, maar wees zeer voorzichtig!",
-        text: "Je moet je flexi-job inkomen verplicht melden bij je uitbetalingsinstelling of ziekenfonds. Dit kan je uitkering beïnvloeden. De fiscale flexi-grens van €18.440 op jaarbasis (bedrag 2026) is ook hier van toepassing. Contacteer de bevoegde instanties voor je start!" },
+        text: "Ben je arbeidsongeschikt? Dan heb je vooraf de toestemming nodig van de adviserend arts van je ziekenfonds. Krijg je een werkloosheidsuitkering? Meld je flexi-job dan vooraf bij je uitbetalingsinstelling. Een flexi-job kan je uitkering beïnvloeden. De fiscale flexi-grens van €18.440 op jaarbasis (bedrag 2026) is ook hier van toepassing. Contacteer de bevoegde instanties voor je start!" },
       uitkering_nee: { type: "danger",
         heading: "❌ Nee, je komt niet in aanmerking.",
         text: "Om in aanmerking te komen, moet je drie kwartalen geleden (T-3) minstens 4/5de als werknemer gewerkt hebben." },
@@ -357,6 +365,11 @@
   function init() {
     var mount = document.getElementById(CONFIG.mountId);
     if (!mount) return; // geen mount-div op deze pagina → niets doen
+    var themaNaam = mount.getAttribute("data-thema");
+    if (themaNaam && Object.prototype.hasOwnProperty.call(CONFIG.themas, themaNaam)) {
+      CONFIG.colors = CONFIG.themas[themaNaam].colors;
+      CONFIG.zoekUrl = CONFIG.themas[themaNaam].zoekUrl;
+    }
     injectStyles();
     run(mount);
   }
